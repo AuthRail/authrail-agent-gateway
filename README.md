@@ -34,3 +34,7 @@ The `staging` branch is where integration changes are verified before rollout. A
 ## License
 
 AuthRail Agent Gateway uses the [Apache License 2.0](LICENSE). The [ExtMCP protocol bindings](internal/gateway/wire/README.md) retain their upstream attribution and license.
+
+## Local Git checks
+
+Install Lefthook 2.2.4 and run `lefthook install` from this repository.
