@@ -31,6 +31,16 @@ docker build --target gateway -t authrail-agent-gateway .
 
 The `staging` branch is where integration changes are verified before rollout. Agent Gateway CI checks the Go code and builds both image targets.
 
+To exercise the pinned Gateway image locally, build the Gateway target and
+pass the local image to the Docker fixture. The test checks private dispatch,
+request and result hooks, and rejection of direct calls across the three routes.
+
+```sh
+docker build --target gateway -t authrail-gateway:fixture .
+AUTHRAIL_GATEWAY_DOCKER_VERIFICATION=1 AUTHRAIL_GATEWAY_TEST_IMAGE=authrail-gateway:fixture \
+  go test -race -count=1 -run '^TestPinnedGatewayDispatch$' ./internal/gateway
+```
+
 ## License
 
 AuthRail Agent Gateway uses the [Apache License 2.0](LICENSE). The [ExtMCP protocol bindings](internal/gateway/wire/README.md) retain their upstream attribution and license.
