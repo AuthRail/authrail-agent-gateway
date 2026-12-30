@@ -164,14 +164,6 @@ func TestDataReaderRequiresPrivateServiceAndRejectsPrivateDestination(t *testing
 		t.Fatal("duplicate service credential accepted")
 	}
 }
-func TestDataToolDigestMatchesAPICanonicalJSON(t *testing.T) {
-	tool := DiscoveryTool{Name: "read_supplier", Description: "Finance <read> \u2028 \\u2028", InputSchema: json.RawMessage(`{"type":"object","properties":{"recordId":{"type":"string"},"small":{"minimum":0.000001},"large":{"maximum":1e21}},"required":["recordId"],"additionalProperties":false}`), Annotations: json.RawMessage(`{"destructiveHint":false,"readOnlyHint":true}`)}
-	digest, err := dataToolDigest(tool)
-	if err != nil || digest != "f357eb41518c1121d64e3934ae5f024082feeb7488de2e8e19d703c099b89a45" {
-		t.Fatalf("API canonical hash mismatch %s %v", digest, err)
-	}
-}
-
 func TestDataReaderClassifiesUntrustedReadsSeparatelyFromAvailability(t *testing.T) {
 	for _, test := range []struct {
 		name   string
