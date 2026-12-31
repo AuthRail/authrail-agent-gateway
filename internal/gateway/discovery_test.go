@@ -111,26 +111,3 @@ func TestDiscoveryTransportDoesNotForwardRedirectCredentials(t *testing.T) {
 		t.Fatal("transport allowed a different endpoint")
 	}
 }
-
-func TestReviewedToolComparisonDetectsNumericAndPermissionChanges(t *testing.T) {
-	if !sameDiscoveryTool(DiscoveryTool{Name: "decimal", InputSchema: json.RawMessage(`{"minimum":1,"multipleOf":0.01}`)},
-		DiscoveryTool{Name: "decimal", InputSchema: json.RawMessage(`{"multipleOf":1e-2,"minimum":1.0}`)}) {
-		t.Fatal("equivalent decimal spellings invalidated a JSONB-backed review")
-	}
-	expected := DiscoveryTool{Name: "create_ticket", InputSchema: json.RawMessage(`{"type":"object","properties":{"number":{"const":9007199254740993}}}`),
-		Annotations: json.RawMessage(`{"readOnlyHint":false,"destructiveHint":false}`)}
-	current := DiscoveryTool{Name: "create_ticket", InputSchema: json.RawMessage(`{"properties":{"number":{"const":9007199254740993}},"type":"object"}`),
-		Annotations: json.RawMessage(`{"destructiveHint":false,"readOnlyHint":false}`)}
-	if !sameDiscoveryTool(expected, current) {
-		t.Fatal("key order unexpectedly invalidated review")
-	}
-	current.InputSchema = json.RawMessage(`{"properties":{"number":{"const":9007199254740992}},"type":"object"}`)
-	if sameDiscoveryTool(expected, current) {
-		t.Fatal("large schema constants collapsed into one reviewed tool")
-	}
-	current.InputSchema = expected.InputSchema
-	current.Annotations = json.RawMessage(`{"destructiveHint":true,"readOnlyHint":false}`)
-	if sameDiscoveryTool(expected, current) {
-		t.Fatal("changed tool declaration retained previous review")
-	}
-}

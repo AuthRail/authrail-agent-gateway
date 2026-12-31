@@ -37,6 +37,10 @@ func TestPinnedGatewayDispatch(t *testing.T) {
 	if os.Getenv("AUTHRAIL_GATEWAY_DOCKER_VERIFICATION") != "1" {
 		t.Skip("explicit local Docker verification only")
 	}
+	image := os.Getenv("AUTHRAIL_GATEWAY_TEST_IMAGE")
+	if image == "" {
+		t.Fatal("Set AUTHRAIL_GATEWAY_TEST_IMAGE to a locally built gateway image.")
+	}
 	const serviceToken = "isolated-gateway-fixture-service-credential"
 	const providerToken = "isolated-provider-token"
 	var effects atomic.Int32
@@ -195,7 +199,7 @@ func TestPinnedGatewayDispatch(t *testing.T) {
 	if err = os.WriteFile(filepath.Join(dir, "config.json"), encoded, 0644); err != nil {
 		t.Fatal(err)
 	}
-	output, err := exec.Command("docker", "run", "-d", "--add-host", "host.docker.internal:host-gateway", "-p", "127.0.0.1::3018", "-p", "127.0.0.1::15021", "-v", dir+":/verification:ro", "authrail-agentgateway:1.7.0-slice6", "-f", "/verification/config.json").CombinedOutput()
+	output, err := exec.Command("docker", "run", "--pull=never", "-d", "--add-host", "host.docker.internal:host-gateway", "-p", "127.0.0.1::3018", "-p", "127.0.0.1::15021", "-v", dir+":/verification:ro", image, "-f", "/verification/config.json").CombinedOutput()
 	if err != nil {
 		t.Fatalf("isolated gateway startup: %s", output)
 	}
